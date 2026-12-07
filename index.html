@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VYBE: Design It. Live It.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, confident, a little warm, like a good showroom assistant who respects your budget.
+   IDEA: the room itself. Every page is built around a drawn room that VYBE furnishes for you.
+   PICTURE: a before/after room slider in the hero; the same renderer draws every concept live.
+   COLOUR and TYPE: ivory ground, charcoal ink, grey-green fields, one brass accent. Fraunces + Instrument Sans.
+   LAYOUT: sticky top nav, hash-routed views, full-width bands, content to 1240px. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#151715);--card:light-dark(#fffdf8,#1e211e);--ink:light-dark(#232422,#ecebe5);--mute:light-dark(#5f625c,#a8aba3);--line:light-dark(#dcd7cb,#333732);--sage:light-dark(#5d7061,#3c4a3f);--sage2:light-dark(#e3e8e0,#232a24);--brass:#c9932f;--on:#f6f3ec;--bad:light-dark(#a8432f,#e48a72);--good:light-dark(#3f6b48,#8fc29a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,54px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px;line-height:1.2}
+p{margin:0 0 1em;max-width:68ch}a{color:inherit}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font:600 16px "Instrument Sans",sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink)}.btn.brass{background:var(--brass);border-color:var(--brass);color:#1d1d1b}.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.muted{color:var(--mute)}.small{font-size:14px}.note{font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.view{display:none}.view.on{display:block}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+input,select,textarea{font:16px "Instrument Sans",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;min-height:46px}
+label.f{display:block;font-weight:600;margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;padding:12px max(5vw,16px);max-width:none}
+.logo{font:600 26px Fraunces,serif;letter-spacing:.02em;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:6px 6px 2px 2px;background:var(--sage);display:inline-block;position:relative}.logo i::after{content:"";position:absolute;left:5px;right:5px;bottom:0;height:9px;background:var(--brass);border-radius:3px 3px 0 0}
+.nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.nav a{text-decoration:none;padding:9px 12px;border-radius:999px;font-weight:500;font-size:15px}
+.nav a.cur{background:var(--sage2)}.nav a:hover{background:var(--sage2)}
+#menuBtn{display:none;margin-left:auto}
+@media(max-width:980px){#menuBtn{display:inline-flex}.nav{display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;padding:10px 16px 16px;border-bottom:1px solid var(--line)}.nav.open{display:flex}.nav a{padding:12px}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#home" aria-label="VYBE home"><i></i>VYBE</a>
+  <button id="menuBtn" class="btn ghost sm" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav class="nav" id="nav">
+    <a href="#home">Home</a><a href="#studio">Design Studio</a><a href="#shop">Shop the Look</a><a href="#pricing">Pricing</a><a href="#partners">Partners</a><a href="#investors">Investors</a><a href="#about">About</a><a href="#rooms" id="roomsLink">My rooms</a>
+    <a href="#studio" class="btn brass sm" style="color:#1d1d1b">Start a design</a>
+  </nav>
+</div></header>
+
+<main>
+<!-- ================= HOME ================= -->
+<section class="view" id="v-home">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.hero p.lead{font-size:19px;color:var(--mute)}
+.ba{position:relative;aspect-ratio:800/480;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(30,40,30,.45);background:#ddd}
+.ba>div{position:absolute;inset:0}.ba svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ba .after{clip-path:inset(0 0 0 var(--x,50%))}
+.ba .handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:3px;background:#fff;transform:translateX(-50%);pointer-events:none}
+.ba .handle::after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ba input{position:absolute;inset:0;opacity:0;cursor:ew-resize;margin:0;height:100%}
+.ba .tag{position:absolute;top:12px;padding:4px 10px;border-radius:999px;background:rgba(20,20,20,.65);color:#fff;font-size:13px;pointer-events:none}
+.ba .tag.l{left:12px}.ba .tag.r{right:12px}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:14px;color:var(--mute)}
+.steps{counter-reset:s}.step{position:relative;padding-top:52px}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:38px;height:38px;border-radius:50%;background:var(--brass);color:#1d1d1b;display:grid;place-items:center;font-weight:700}
+.sageband{background:var(--sage);color:var(--on)}.sageband .muted,.sageband .note{color:color-mix(in srgb,var(--on) 78%,transparent)}
+.sageband .card{background:color-mix(in srgb,#000 12%,transparent);border-color:color-mix(in srgb,var(--on) 22%,transparent)}
+.sample{cursor:pointer;padding:0;overflow:hidden;text-align:left;font:inherit;color:inherit}
+.sample svg{display:block;width:100%;height:auto}.sample div{padding:14px 16px}
+.cmp td:first-child{font-weight:600}.cmp tr.us td{background:var(--sage2)}
+</style>
+<div class="band"><div class="wrap hero">
+  <div>
+    <h1>Your room, designed around your budget.</h1>
+    <p class="lead">Snap a photo, add the size, pick a style and tell us what you can spend. VYBE’s AI drafts a full room concept and a shopping list of real pieces from UAE retailers, priced to fit.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin:22px 0 14px">
+      <a class="btn" href="#studio">Design my room</a>
+      <a class="btn ghost" href="#samples" data-scroll="samples">See sample rooms</a>
+    </div>
+    <p class="note">Design package AED 79. Browsing samples and Shop the Look is free, no account needed.</p>
+  </div>
+  <div>
+    <div class="ba" id="heroBA" style="--x:50%">
+      <div id="heroBefore"></div><div class="after" id="heroAfter"></div>
+      <span class="tag l">Before</span><span class="tag r">After · Japandi · AED 12,000</span>
+      <div class="handle"></div>
+      <input type="range" min="0" max="100" value="50" aria-label="Drag to compare the empty room with the VYBE design">
+    </div>
+    <div class="cap"><span>Drag to compare an empty Dubai apartment with a VYBE concept.</span><span id="heroTotal"></span></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>From empty room to checkout in one sitting</h2>
+  <div class="grid g4 steps" style="margin-top:26px">
+    <div class="step"><h3>Show us the room</h3><p class="muted">Upload a photo and enter the width and length. It takes about a minute.</p></div>
+    <div class="step"><h3>Set style and budget</h3><p class="muted">Japandi, Arabian Contemporary, Boho and more. Your budget is a hard limit, not a suggestion.</p></div>
+    <div class="step"><h3>Get your concept</h3><p class="muted">A room design plus a priced list in order of importance, with delivery and installation shown separately.</p></div>
+    <div class="step"><h3>Buy from local stores</h3><p class="muted">Follow the links to partner retailers, or book an interior designer if you want a human eye on it.</p></div>
+  </div>
+</div></div>
+
+<div class="band sageband"><div class="wrap">
+  <h2>Why people furnish with VYBE</h2>
+  <p class="muted">Most design services only show their own stock. We work for you, across many stores.</p>
+  <div class="grid g4" style="margin-top:22px">
+    <div class="card"><h3>Budget first</h3><p class="muted small">Every list stays under the number you set, including delivery and installation.</p></div>
+    <div class="card"><h3>Real choice</h3><p class="muted small">Pieces come from several UAE retailers, matched by style and size, not by who made them.</p></div>
+    <div class="card"><h3>Made to fit</h3><p class="muted small">Your room dimensions filter out sofas and beds that would never get through the door or fit the wall.</p></div>
+    <div class="card"><h3>Expert on call</h3><p class="muted small">Book a partner interior designer for measuring, fitting and styling. Your brief is ready for them.</p></div>
+  </div>
+</div></div>
+
+<div class="band" id="samples"><div class="wrap">
+  <h2>Sample rooms you can open now</h2>
+  <p class="muted">Each one is generated by the same engine as the Design Studio. Tap to see the full priced list.</p>
+  <div class="grid g4" id="sampleGrid" style="margin-top:22px"></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>How VYBE compares</h2>
+  <div class="scroll"><table class="cmp stack" style="margin-top:14px">
+    <thead><tr><th>Option</th><th>Typical cost of the design</th><th>Products from</th><th>Built around your budget</th></tr></thead>
+    <tbody>
+      <tr class="us"><td>VYBE</td><td>AED 79 per package</td><td>Several UAE retailers</td><td>Yes, hard limit incl. delivery</td></tr>
+      <tr><td>Big-retailer design service</td><td>From about AED 495, often refunded with a large purchase</td><td>That retailer only</td><td>Partly</td></tr>
+      <tr><td>Independent interior designer</td><td>Highest; quoted per project</td><td>Designer’s choice</td><td>Depends on the designer</td></tr>
+      <tr><td>Generic AI room visualiser</td><td>Low</td><td>No real products</td><td>No</td></tr>
+    </tbody></table></div>
+  <p class="note" style="margin-top:10px">Big-retailer figure from IKEA UAE’s published interior design service terms (report ref. [2]).</p>
+</div></div>
+</section>
+
+<!-- ================= STUDIO ================= -->
+<section class="view" id="v-studio">
+<style>
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.studio{grid-template-columns:1fr}}
+.fs{border:0;padding:0;margin:0 0 26px}.fs legend{font:600 18px Fraunces,serif;margin-bottom:10px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Instrument Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sty{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:10px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.sty[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sw{display:flex;height:26px;border-radius:8px;overflow:hidden;margin-bottom:8px}.sw span{flex:1}
+.sty b{display:block;font-size:15px}.sty small{color:var(--mute);font-size:13px;line-height:1.3;display:block}
+.drop{display:grid;place-items:center;text-align:center;border:2px dashed var(--line);border-radius:16px;padding:26px;cursor:pointer;background:var(--card);min-height:150px;position:relative;overflow:hidden}
+.drop.has{padding:0;border-style:solid}.drop img{width:100%;height:220px;object-fit:cover;display:block}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.budget{display:flex;gap:12px;align-items:center}.budget input[type=range]{flex:1;padding:0;border:0;background:none;accent-color:var(--sage)}
+.budget input[type=number]{width:130px}
+.check{display:flex;gap:10px;align-items:flex-start}.check input{width:22px;height:22px;min-height:0;margin-top:2px;accent-color:var(--sage);flex:none}
+.summary{position:sticky;top:90px}.summary .mini svg{width:100%;height:auto;border-radius:12px;display:block}
+.summary dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0}.summary dt{color:var(--mute)}.summary dd{margin:0;text-align:right;font-weight:600}
+.gen{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 94%,transparent);display:none;place-items:center}
+.gen.on{display:grid}.gen ol{list-style:none;padding:0;margin:18px 0 0;min-width:280px}
+.gen li{padding:8px 0 8px 32px;position:relative;color:var(--mute)}.gen li.done{color:var(--ink)}
+.gen li::before{content:"";position:absolute;left:0;top:11px;width:18px;height:18px;border-radius:50%;border:2px solid var(--line)}
+.gen li.done::before{background:var(--sage);border-color:var(--sage)}
+.gen li.act::before{border-color:var(--brass);border-top-color:transparent;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div class="band"><div class="wrap">
+  <h1>Design Studio</h1>
+  <p class="muted">Four quick inputs. Your concept appears on the next screen, and you can change style or budget there too.</p>
+  <div class="studio" style="margin-top:26px">
+    <form id="studioForm" novalidate>
+      <fieldset class="fs"><legend>1. Which room?</legend><div class="chips" id="roomChips"></div></fieldset>
+      <fieldset class="fs"><legend>2. Photo and size</legend>
+        <label class="drop" id="drop"><input type="file" id="photo" accept="image/*" aria-label="Upload a photo of your room"><span id="dropTxt"><b>Upload or drop a photo of the room</b><br><span class="note">JPG or PNG. In this prototype the photo stays in your browser.</span></span></label>
+        <div class="row2" style="margin-top:14px">
+          <div><label class="f" for="w">Width (m)</label><input id="w" type="number" min="2" max="12" step="0.1" value="4.2" inputmode="decimal"></div>
+          <div><label class="f" for="l">Length (m)</label><input id="l" type="number" min="2" max="12" step="0.1" value="3.8" inputmode="decimal"></div>
+        </div>
+        <p class="note" id="areaNote" style="margin-top:8px"></p>
+      </fieldset>
+      <fieldset class="fs"><legend>3. Your style</legend><div class="styles" id="styleCards"></div></fieldset>
+      <fieldset class="fs"><legend>4. Your budget, all in</legend>
+        <div class="budget"><input type="range" id="bRange" min="1500" max="40000" step="500" value="12000" aria-label="Budget slider"><input type="number" id="bNum" min="1500" max="100000" step="100" value="12000" aria-label="Budget in AED"></div>
+        <p class="note" style="margin-top:8px">AED. Includes furniture, delivery and installation. The design package (AED 79) is separate.</p>
+      </fieldset>
+      <div class="check" style="margin-bottom:20px"><input type="checkbox" id="consent"><label for="consent" class="small">I’ve read how VYBE uses room photos and what AI visuals can and can’t do (<a href="#legal">Privacy, Terms and AI notice</a>).</label></div>
+      <p class="small" id="formErr" style="color:var(--bad);min-height:1.4em" role="alert"></p>
+      <button class="btn" type="submit" style="width:100%">Generate my concept</button>
+    </form>
+    <aside class="card summary" aria-live="polite">
+      <h3>Your brief</h3>
+      <div class="mini" id="briefPreview"></div>
+      <dl id="briefDl"></dl>
+      <p class="note">A VYBE designer checks every AI concept during the Dubai pilot before you rely on it.</p>
+    </aside>
+  </div>
+</div></div>
+<div class="gen" id="gen" role="status"><div class="card" style="max-width:420px"><h3>Designing your room</h3><ol id="genSteps"></ol></div></div>
+</section>
+
+<!-- ================= RESULTS ================= -->
+<section class="view" id="v-results">
+<style>
+.res{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){.res{grid-template-columns:1fr}}
+.render{border-radius:20px;overflow:hidden;box-shadow:0 24px 50px -28px rgba(30,40,30,.45)}.render svg{display:block;width:100%;height:auto}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.ctrl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}@media(max-width:500px){.ctrl{grid-template-columns:1fr}}
+.yours{display:flex;gap:12px;align-items:center;margin-top:14px}.yours img{width:96px;height:66px;object-fit:cover;border-radius:10px}
+.meter{height:14px;border-radius:99px;background:var(--sage2);overflow:hidden;display:flex}.meter span{height:100%}
+.tot{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin-top:12px}.tot .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tot .big{font:600 22px Fraunces,serif}
+.items{list-style:none;padding:0;margin:16px 0 0}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .rk{width:26px;height:26px;border-radius:50%;background:var(--sage2);display:grid;place-items:center;font-size:13px;font-weight:700}
+.it b{display:block}.it .meta{font-size:13px;color:var(--mute)}.it .pr{text-align:right;font-weight:600;white-space:nowrap}
+.it .acts{grid-column:2/4;display:flex;gap:8px;flex-wrap:wrap}
+.lnk{background:none;border:0;padding:6px 0;color:var(--ink);text-decoration:underline;font:500 14px "Instrument Sans",sans-serif;cursor:pointer;min-height:32px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--sage2)}
+.warn{border-left:4px solid var(--bad);padding:10px 14px;background:color-mix(in srgb,var(--bad) 10%,transparent);border-radius:8px;margin-top:12px;font-size:14px}
+</style>
+<div class="band"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div><h1 id="resTitle">Your concept</h1><p class="muted" id="resSub" style="margin:0"></p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost sm" id="saveBtn">Save room</button><button class="btn ghost sm" id="bookBtn">Book a designer</button><a class="btn brass sm" href="#pricing" style="color:#1d1d1b">Unlock full package · AED 79</a></div>
+  </div>
+  <div class="tabs" role="tablist" id="conceptTabs"></div>
+  <div class="res">
+    <div>
+      <div class="render" id="resRender"></div>
+      <p class="note" id="conceptNote" style="margin-top:10px"></p>
+      <div class="yours" id="yours"></div>
+      <div class="card" style="margin-top:16px">
+        <h3>Change it</h3>
+        <div class="ctrl">
+          <div><label class="f" for="rStyle">Style</label><select id="rStyle"></select></div>
+          <div><label class="f" for="rRoom">Room</label><select id="rRoom"></select></div>
+        </div>
+        <label class="f" for="rBudget" style="margin-top:12px">Budget: <span id="rBudgetTxt"></span></label>
+        <input type="range" id="rBudget" min="1500" max="40000" step="500" style="padding:0;border:0;background:none;accent-color:var(--sage)">
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Shopping list</h3><span class="badge" id="fitBadge"></span></div>
+      <div class="tot" id="totals"></div>
+      <div class="meter" id="meter" style="margin-top:12px" aria-hidden="true"></div>
+      <div id="resWarn"></div>
+      <ul class="items" id="itemList"></ul>
+      <p class="note" style="margin-top:14px">VYBE earns a 10% referral commission from partner retailers on purchases made through these links, after returns. It never changes your price. Retailers handle stock, delivery, installation and returns.</p>
+      <a class="btn ghost" href="#shop" id="toShop" style="width:100%;margin-top:6px">Browse more pieces in this style</a>
+    </div>
+  </div>
+  <p class="note" style="margin-top:18px">AI visuals are illustrations, not architectural plans. Check door widths, ceiling height and wall fixings before you buy.</p>
+</div></div>
+</section>
+
+<!-- ================= SHOP ================= -->
+<section class="view" id="v-shop">
+<style>
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin:22px 0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:16px}
+.prod{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.prod .pic{aspect-ratio:10/7;display:grid;place-items:center}.prod .pic svg{width:70%;height:auto}
+.prod .bd{padding:14px 16px;display:flex;flex-direction:column;gap:2px;flex:1}
+.prod .pr{font-weight:600;margin-top:auto;padding-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+</style>
+<div class="band"><div class="wrap">
+  <h1>Shop the Look</h1>
+  <p class="muted">Pieces from VYBE partner retailers in the UAE, tagged by style and room. Follow a link to buy on the retailer’s site.</p>
+  <p class="note">Prototype catalogue: retailers and products here are fictional sample data for the pilot demo.</p>
+  <div class="filters">
+    <div><label class="f" for="fQ">Search</label><input id="fQ" type="search" placeholder="e.g. sofa, oak, lamp"></div>
+    <div><label class="f" for="fStyle">Style</label><select id="fStyle"></select></div>
+    <div><label class="f" for="fCat">Category</label><select id="fCat"></select></div>
+    <div><label class="f" for="fRet">Retailer</label><select id="fRet"></select></div>
+    <div><label class="f" for="fMax">Max price</label><select id="fMax"><option value="0">Any</option><option>500</option><option>1000</option><option>2000</option><option>4000</option></select></div>
+    <div><label class="f" for="fSort">Sort</label><select id="fSort"><option value="rel">Style match</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select></div>
+  </div>
+  <p class="small muted" id="shopCount" aria-live="polite"></p>
+  <div class="pgrid" id="pgrid"></div>
+  <div style="text-align:center;margin-top:22px"><button class="btn ghost" id="more">Show more</button></div>
+</div></div>
+</section>
+
+<!-- ================= PRICING ================= -->
+<section class="view" id="v-pricing">
+<style>
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;align-items:stretch}
+.plan{display:flex;flex-direction:column}.plan.feat{border:2px solid var(--ink)}
+.plan .p{font:600 40px Fraunces,serif;margin:6px 0}.plan ul{padding-left:20px;margin:10px 0 18px;flex:1}.plan li{margin:6px 0}
+.co{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}@media(max-width:760px){.co{grid-template-columns:1fr}}
+details{border-bottom:1px solid var(--line);padding:14px 0}summary{cursor:pointer;font-weight:600;min-height:28px}details p{margin:10px 0 0}
+</style>
+<div class="band"><div class="wrap">
+  <h1>Simple pricing</h1>
+  <p class="muted">Pay once for a design. Browse for free. Book a human only if you want one.</p>
+  <div class="plans" style="margin-top:24px">
+    <div class="card plan"><h3>Browse</h3><div class="p">Free</div><ul><li>Sample room designs</li><li>Shop the Look catalogue</li><li>Links to partner retailers</li></ul><a class="btn ghost" href="#shop">Start browsing</a></div>
+    <div class="card plan feat"><h3>Design package</h3><div class="p">AED 79</div><p class="small muted" style="margin:0">One room, one-off payment</p><ul><li>Up to 3 concepts for your room</li><li>2 rounds of style or budget revisions</li><li>Priced shopping list across UAE retailers</li><li>Delivery and installation shown separately</li><li>Saved room and price-change alerts</li><li>Designer check on every concept (pilot)</li></ul><button class="btn" data-buy>Buy design package</button></div>
+    <div class="card plan"><h3>Add a designer</h3><div class="p small" style="font-size:28px">Designer’s fee</div><ul><li>Book a partner interior designer</li><li>They get your concept as a ready brief</li><li>Help with measuring, fitting and styling</li><li>Paid after the consultation</li></ul><button class="btn ghost" data-book>Book a designer</button></div>
+  </div>
+
+  <div class="co" style="margin-top:40px">
+    <div class="card" id="checkout">
+      <h2 style="font-size:28px">Checkout</h2>
+      <table><tbody><tr><td>Design package, one room</td><td class="n">AED 79.00</td></tr><tr><td class="muted">VAT (5%) included</td><td class="n muted">AED 3.76</td></tr><tr><td><b>Total</b></td><td class="n"><b>AED 79.00</b></td></tr></tbody></table>
+      <form id="coForm" style="margin-top:16px" novalidate>
+        <label class="f" for="coEmail">Email for your design</label><input id="coEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        <p class="small" id="coErr" style="color:var(--bad);min-height:1.4em;margin:6px 0" role="alert"></p>
+        <button class="btn" style="width:100%" type="submit">Continue to secure payment</button>
+      </form>
+      <p class="note" style="margin-top:12px">Payment happens on a licensed provider’s hosted page. VYBE never sees or stores card details. This prototype takes no payment.</p>
+    </div>
+    <div>
+      <h2 style="font-size:28px">Questions</h2>
+      <details><summary>Is the AED 79 included in my furniture budget?</summary><p>No. Your budget covers furniture, delivery and installation. The design package is a separate one-off fee.</p></details>
+      <details><summary>Who delivers the furniture?</summary><p>The retailer you buy from. They handle stock, delivery, installation and returns. VYBE handles the design and support with your concept.</p></details>
+      <details><summary>How does VYBE make money from retailers?</summary><p>Partner retailers pay a 10% commission on purchases that start from a VYBE link, after cancellations and returns, plus an optional monthly listing fee. Your price is the same as buying directly.</p></details>
+      <details><summary>What happens to my room photo?</summary><p>It’s used only to design your room. You can ask us to delete it at any time. See <a href="#legal">Privacy, Terms and AI notice</a>.</p></details>
+      <details><summary>Can the AI get the size wrong?</summary><p>It can misjudge proportions, which is why we filter by your measurements and a designer checks concepts in the pilot. Always measure before you buy.</p></details>
+    </div>
+  </div>
+</div></div>
+</section>
+
+<!-- ================= PARTNERS ================= -->
+<section class="view" id="v-partners">
+<div class="band sageband"><div class="wrap">
+  <h1>Partner with VYBE</h1>
+  <p class="muted" style="font-size:18px">Customers arrive with a room, a style and a budget already decided. We send them to you ready to buy.</p>
+  <div class="grid g2" style="margin-top:24px">
+    <div class="card"><h3>Furniture retailers</h3><p style="font:600 34px Fraunces,serif;margin:4px 0">AED 499 <span style="font-size:16px;font-family:'Instrument Sans'">/ month</span></p><p class="muted small">plus 10% commission on net purchases from VYBE links</p><ul class="small"><li>Catalogue listing in matched designs</li><li>Tracked referrals and monthly reports</li><li>Featured placement in Shop the Look</li><li>Commission only on completed, unreturned orders</li></ul></div>
+    <div class="card"><h3>Interior designers</h3><p style="font:600 34px Fraunces,serif;margin:4px 0">15% <span style="font-size:16px;font-family:'Instrument Sans'">per booking</span></p><p class="muted small">charged only after a completed consultation</p><ul class="small"><li>New client leads in the UAE</li><li>A ready brief: photo, size, style, budget and concept</li><li>No listing fee during the pilot</li><li>You set your own consultation fee</li></ul></div>
+  </div>
+</div></div>
+<div class="band"><div class="wrap grid g2" style="align-items:start">
+  <div>
+    <h2>Who does what</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Party</th><th>Responsible for</th></tr></thead><tbody>
+      <tr><td>VYBE</td><td>Design experience, product matching, referrals and customer support</td></tr>
+      <tr><td>Retail partners</td><td>Stock, pricing data, delivery, installation and returns</td></tr>
+      <tr><td>Interior designers</td><td>Consultations booked through VYBE</td></tr>
+    </tbody></table></div>
+    <p class="note" style="margin-top:10px">This split appears in our terms so customers always know who to contact.</p>
+  </div>
+  <form class="card" id="partnerForm" novalidate>
+    <h3>Apply for the Dubai pilot</h3>
+    <label class="f" for="pType">I am a</label><select id="pType"><option>Furniture retailer</option><option>Interior designer</option><option>Property agent or relocation service</option></select>
+    <label class="f" for="pName" style="margin-top:12px">Business name</label><input id="pName" autocomplete="organization">
+    <label class="f" for="pMail" style="margin-top:12px">Work email</label><input id="pMail" type="email" autocomplete="email">
+    <p class="small" id="pMsg" style="min-height:1.4em;margin:8px 0" role="status"></p>
+    <button class="btn" style="width:100%">Send application</button>
+  </form>
+</div></div>
+</section>
+
+<!-- ================= INVESTORS ================= -->
+<section class="view" id="v-investors">
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:22px}
+.kpi b{display:block;font:600 clamp(28px,3vw,38px) Fraunces,serif;line-height:1.1}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}@media(max-width:860px){.calc{grid-template-columns:1fr}}
+.sl{margin-bottom:14px}.sl div{display:flex;justify-content:space-between;font-weight:600;font-size:15px}.sl input{padding:0;border:0;background:none;accent-color:var(--sage);min-height:36px}
+.out .res-n{font:600 clamp(40px,6vw,64px) Fraunces,serif;line-height:1}
+.bars .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.bars .track{height:26px;background:var(--sage2);border-radius:6px;display:flex;overflow:hidden}.bars .track span{height:100%}
+.bars .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.canvas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:auto auto auto;gap:8px}
+.canvas>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+.canvas h4{margin:0 0 6px;font-size:14px}.canvas ul{margin:0;padding-left:16px}
+.c-kp{grid-row:1/3}.c-vp{grid-row:1/3;grid-column:3;background:var(--sage2)!important}.c-cs{grid-row:1/3;grid-column:5}.c-ka{grid-column:2}.c-kr{grid-column:2;grid-row:2}.c-cr{grid-column:4}.c-ch{grid-column:4;grid-row:2}.c-cost{grid-column:1/3;grid-row:3}.c-rev{grid-column:3/6;grid-row:3}
+@media(max-width:760px){.canvas{grid-template-columns:1fr}.canvas>div{grid-column:auto!important;grid-row:auto!important}}
+.swot{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.swot{grid-template-columns:1fr}}
+.swot>div{border-radius:14px;padding:16px;border:1px solid var(--line)}.swot ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin-top:20px}
+.road>div{border-top:4px solid var(--sage);padding:16px 16px 0 0;position:relative}.road>div::before{content:"";position:absolute;top:-10px;left:0;width:16px;height:16px;border-radius:50%;background:var(--brass)}
+.road b{display:block;margin-bottom:4px}
+</style>
+<div class="band"><div class="wrap">
+  <h1>VYBE for investors</h1>
+  <p class="muted" style="font-size:18px">An asset-light B2C design service with a marketplace layer: we sell designs, broker furniture sales and earn from partners, without holding stock, delivering or processing furniture payments.</p>
+  <div class="kpis">
+    <div class="card kpi"><b>USD 2.90bn</b><span class="small muted">UAE home furniture market, 2026 estimate</span></div>
+    <div class="card kpi"><b>USD 3.55bn</b><span class="small muted">Forecast by 2031, about 4.15% CAGR</span></div>
+    <div class="card kpi"><b>~41%</b><span class="small muted">Dubai’s share of the UAE furniture market, 2025 preliminary</span></div>
+    <div class="card kpi"><b>AED 110k</b><span class="small muted">Operating reserve for a 6-month Dubai pilot</span></div>
+  </div>
+  <p class="note" style="margin-top:10px">Market figures: Mordor Intelligence (2026), report ref. [1]. Estimates, not audited data.</p>
+</div></div>
+
+<div class="band sageband" style="padding-top:clamp(36px,5vw,64px)"><div class="wrap">
+  <h2>Pilot economics: try the numbers</h2>
+  <p class="muted">Monthly assumptions from our report. Average furniture order AED 3,000, average designer fee AED 400. Drag to test demand.</p>
+  <div class="calc" style="margin-top:20px">
+    <div class="card" id="sliders">
+      <div class="chips" id="presets" style="margin-bottom:16px"></div>
+    </div>
+    <div class="card out">
+      <span class="small muted">Monthly result</span>
+      <div class="res-n" id="calcRes"></div>
+      <p class="small muted" id="calcSub" style="margin-top:8px"></p>
+      <div class="bars" id="calcBars"></div>
+      <div class="legend" id="calcLegend"></div>
+      <p class="small" id="calcRun" style="margin-top:14px"></p>
+    </div>
+  </div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <h2>The eight components</h2>
+  <div class="grid g4" style="margin-top:18px" id="comps"></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Revenue streams</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Stream</th><th>How it works</th><th>Who pays</th><th class="n">Price or rate</th></tr></thead><tbody>
+    <tr><td>Design packages</td><td>One-off fee for a design with limited concepts and revisions</td><td>Customer</td><td class="n">AED 79</td></tr>
+    <tr><td>Referral commission</td><td>Share of net purchases that start from a VYBE link</td><td>Retailer</td><td class="n">10%</td></tr>
+    <tr><td>Designer bookings</td><td>Share of completed consultations booked through VYBE</td><td>Designer</td><td class="n">15%</td></tr>
+    <tr><td>Retailer subscription</td><td>Listing, referral reports and featured placement</td><td>Retailer</td><td class="n">AED 499 / mo</td></tr>
+  </tbody></table></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Business Model Canvas</h2>
+  <div class="canvas" style="margin-top:18px">
+    <div class="c-kp"><h4>Key partners</h4><ul><li>Furniture retailers</li><li>Interior designers</li><li>AI image provider</li><li>Payment provider</li><li>Cloud hosting</li></ul></div>
+    <div class="c-ka"><h4>Key activities</h4><ul><li>Design generation</li><li>Product matching</li><li>Catalogue quality</li><li>Marketing</li><li>Support</li></ul></div>
+    <div class="c-kr"><h4>Key resources</h4><ul><li>Platform and matching rules</li><li>Catalogue data</li><li>Partner network</li><li>AI workflow</li><li>Brand and team</li></ul></div>
+    <div class="c-vp"><h4>Value propositions</h4><ul><li>Room designs that fit the budget</li><li>Shoppable, local products</li><li>Less time searching</li><li>Optional human advice</li></ul></div>
+    <div class="c-cr"><h4>Customer relationships</h4><ul><li>Self-service studio</li><li>Saved rooms</li><li>Support and designer advice</li></ul></div>
+    <div class="c-ch"><h4>Channels</h4><ul><li>Mobile-first website</li><li>Instagram, TikTok</li><li>Pinterest, search</li><li>Property agents</li><li>Retailer links</li></ul></div>
+    <div class="c-cs"><h4>Customer segments</h4><ul><li>Renters</li><li>New home buyers</li><li>Working professionals</li><li>Holiday-home operators (later)</li><li>Retailers and designers</li></ul></div>
+    <div class="c-cost"><h4>Cost structure</h4><ul><li>Hosting and AI tools</li><li>Team and outsourced services</li><li>Marketing</li><li>Admin, support, payment fees</li></ul></div>
+    <div class="c-rev"><h4>Revenue streams</h4><ul><li>Design packages</li><li>Furniture referral commissions</li><li>Designer booking commissions</li><li>Retailer subscriptions</li></ul></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap grid g2" style="align-items:start">
+  <div>
+    <h2>SWOT</h2>
+    <div class="swot">
+      <div style="background:var(--sage2)"><b>Strengths</b><ul><li>Budget-first designs linked to real products</li><li>Asset-light: no stock or delivery</li><li>Four revenue streams</li><li>Highly visual, built for social</li></ul></div>
+      <div><b>Weaknesses</b><ul><li>New brand, AI visuals may be doubted</li><li>AI can misjudge dimensions</li><li>Relies on retailer data</li><li>AI costs arrive before revenue</li></ul></div>
+      <div><b>Opportunities</b><ul><li>Growing UAE online shopping</li><li>Renters and newcomers furnishing fast</li><li>Agent and designer partnerships</li><li>B2B for landlords and developers</li></ul></div>
+      <div style="background:color-mix(in srgb,var(--bad) 8%,transparent)"><b>Threats</b><ul><li>Big retailers with loyal customers</li><li>Rivals copying AI features</li><li>Privacy incidents with room photos</li><li>Rising ad costs</li></ul></div>
+    </div>
+  </div>
+  <div>
+    <h2>Customer funnel</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Stage</th><th>Customer action</th><th>Main measure</th></tr></thead><tbody>
+      <tr><td>Awareness</td><td>Sees a before/after video</td><td>Reach and views</td></tr>
+      <tr><td>Interest</td><td>Starts a design</td><td>Visit-to-start rate</td></tr>
+      <tr><td>Conversion</td><td>Buys a design package</td><td>Package conversion</td></tr>
+      <tr><td>Purchase</td><td>Buys via a retailer link</td><td>Click-to-purchase</td></tr>
+      <tr><td>Retention</td><td>Designs another room</td><td>Repeat usage</td></tr>
+    </tbody></table></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Roadmap with decision gates</h2>
+  <div class="road">
+    <div><b>Months 0–6 · Pilot</b><span class="small muted">Dubai launch, limited catalogue, 5–10 retailer interviews. Gate: proof people will pay.</span></div>
+    <div><b>Months 7–12 · Validation</b><span class="small muted">Better AI and feeds, paid acquisition. Gate: positive contribution per sale.</span></div>
+    <div><b>Months 13–24 · UAE scale</b><span class="small muted">More emirates, bigger designer network. Gate: viable acquisition costs.</span></div>
+    <div><b>Month 24+ · GCC</b><span class="small muted">Assess localisation. Gate: proven UAE unit economics.</span></div>
+  </div>
+</div></div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="view" id="v-about">
+<div class="band"><div class="wrap grid g2" style="align-items:start">
+  <div>
+    <h1>About VYBE</h1>
+    <p style="font-size:18px">Furnishing a home in the UAE usually means hopping between websites and showrooms, guessing whether pieces fit and whether they go together. Designers can picture it for you, but most people can’t afford one.</p>
+    <p>VYBE puts your budget first. We turn a photo, a size, a style and a number into a room you can actually buy, from stores you already know.</p>
+    <h3 style="margin-top:24px">Mission</h3><p>Give people convenient, affordable access to personalised interior design and furnishings.</p>
+    <h3>Vision</h3><p>Be the first place people in the UAE go online to design and furnish a room.</p>
+    <h3>First two years</h3>
+    <ul><li>Offer low-cost design concepts</li><li>Help customers find furniture that fits their taste and budget</li><li>Partner with UAE designers and furniture suppliers</li><li>Run a feasibility pilot in Dubai</li></ul>
+  </div>
+  <div>
+    <h2>Leadership roles</h2>
+    <p class="note">Founders cover these roles during the pilot.</p>
+    <div class="grid" id="team" style="margin-top:10px"></div>
+    <form class="card" id="contactForm" style="margin-top:24px" novalidate>
+      <h3>Contact support</h3>
+      <label class="f" for="cName">Name</label><input id="cName" autocomplete="name">
+      <label class="f" for="cMsg" style="margin-top:12px">Message</label><textarea id="cMsg" rows="4"></textarea>
+      <p class="small" id="cOut" style="min-height:1.4em;margin:8px 0" role="status"></p>
+      <button class="btn" style="width:100%">Send</button>
+    </form>
+  </div>
+</div></div>
+</section>
+
+<!-- ================= MY ROOMS ================= -->
+<section class="view" id="v-rooms">
+<div class="band"><div class="wrap">
+  <h1>My rooms</h1>
+  <p class="muted" id="roomsSub"></p>
+  <div class="grid g3" id="roomsGrid" style="margin-top:20px"></div>
+</div></div>
+</section>
+
+<!-- ================= LEGAL ================= -->
+<section class="view" id="v-legal">
+<div class="band"><div class="wrap" style="max-width:820px">
+  <h1>Privacy, Terms and AI notice</h1>
+  <p class="note">Plain-language summary for the prototype. The live service will publish full legal terms.</p>
+  <h2 style="font-size:26px;margin-top:28px">Your photos and data</h2>
+  <p>We use your room photo, measurements, style and budget only to create your design. Access is limited to staff who need it. You can ask us to delete your photos and data at any time. Before launch, VYBE will meet the UAE’s personal data protection law (Federal Decree-Law No. 45 of 2021) and the UAE’s e-commerce rules.</p>
+  <h2 style="font-size:26px">What AI visuals can and can’t do</h2>
+  <p>Concepts are illustrations to help you choose. They are not architectural or technical advice. Check door and lift widths, ceiling heights, weights and wall fixings before buying. During the pilot a VYBE designer reviews concepts.</p>
+  <h2 style="font-size:26px">Who is responsible for what</h2>
+  <p>VYBE provides the design and support. Retailers sell, deliver, install and accept returns for their products. Designers deliver the consultations you book with them.</p>
+  <h2 style="font-size:26px">How we’re paid</h2>
+  <p>You pay for the design package. Retailers pay VYBE a commission when you buy through our links, and designers pay a commission on completed bookings. This never changes your price. VYBE doesn’t offer financing.</p>
+  <h2 style="font-size:26px">Accessibility</h2>
+  <p>Large readable text, keyboard navigation, and descriptions on product images. Tell us if something doesn’t work for you.</p>
+</div></div>
+</section>
+</main>
+
+<style>
+footer{background:#232422;color:#ecebe5;padding:40px max(5vw,16px) 30px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px}
+footer a{text-decoration:none;display:block;padding:4px 0;color:#d6d4cc}footer h4{margin:0 0 8px;font-size:15px}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(15,16,15,.55);display:none;place-items:center;padding:16px}
+.modal.on{display:grid}.modal .card{max-width:480px;width:100%;max-height:90vh;overflow:auto}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;z-index:80;transition:transform .3s,opacity .3s;opacity:0;pointer-events:none;font-weight:500;max-width:90vw}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+<footer><div class="wrap">
+  <div><div class="logo" style="color:#ecebe5"><i></i>VYBE</div><p style="color:#bdbbb3;font-size:14px;margin-top:10px">Design It. Visualize It. Live It.</p></div>
+  <div><h4>Customers</h4><a href="#studio">Design Studio</a><a href="#shop">Shop the Look</a><a href="#pricing">Pricing</a><a href="#rooms">My rooms</a></div>
+  <div><h4>Company</h4><a href="#about">About and contact</a><a href="#partners">Partners</a><a href="#investors">Investors</a><a href="#legal">Privacy, Terms and AI notice</a></div>
+  <div><h4>About this site</h4><p style="color:#bdbbb3;font-size:13px">Functional prototype for EBU 200 E-Business Fundamentals, Canadian University Dubai, Fall 2026. Partner retailers, products and prices are fictional sample data. No payments are taken.</p></div>
+</div></footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card"><h3 id="mTitle"></h3><div id="mBody"></div><div style="display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap" id="mActs"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>'AED '+Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+
+/* ---------- data ---------- */
+const STY={
+ japandi:{n:'Japandi',d:'Low, calm, natural oak and linen',w:['Kaze','Mori','Hinoki','Sora','Kumo','Yuki'],p:{wall:'#ece6dc',floor:'#c9b28f',sofa:'#d8cdbb',wood:'#a5805a',accent:'#3f3b35',rug:'#e2d8c6',metal:'#2f2d2a',art:'#f3eee5',chair:'#8d9a84'}},
+ modern:{n:'Modern Minimal',d:'Clean lines, soft greys, black detail',w:['Line','Form','Arc','Plane','Edge','Axis'],p:{wall:'#efeeea',floor:'#c4bdb2',sofa:'#9fa3a3',wood:'#8a7c6a',accent:'#262626',rug:'#dedbd5',metal:'#1f1f1f',art:'#fafaf8',chair:'#5b6266'}},
+ arabian:{n:'Arabian Contemporary',d:'Warm sand, carved wood, brass',w:['Rimal','Qasr','Layali','Noor','Sahra','Diwan'],p:{wall:'#efe2cf',floor:'#b8916a',sofa:'#e6d3b5',wood:'#6e4c31',accent:'#8c5a33',rug:'#a85d3c',metal:'#b8902f',art:'#f6ecdc',chair:'#5f7a68'}},
+ boho:{n:'Boho',d:'Rattan, texture, terracotta and green',w:['Sahara','Fern','Juno','Tulum','Ibiza','Marrow'],p:{wall:'#f1e6d6',floor:'#c7a27a',sofa:'#e9d7bc',wood:'#a2744a',accent:'#b8693f',rug:'#d4a373',metal:'#8a6a3a',art:'#f7efe3',chair:'#c58b4a'}},
+ scandi:{n:'Scandinavian',d:'Light woods, white, soft blue',w:['Fjord','Lund','Nord','Vik','Ask','Bergen'],p:{wall:'#f4f2ee',floor:'#dcc9aa',sofa:'#b9c3cc',wood:'#c4a47c',accent:'#4f6274',rug:'#e8e5df',metal:'#3b3f44',art:'#ffffff',chair:'#e1dbd0'}},
+ industrial:{n:'Industrial',d:'Dark metal, leather, raw wood',w:['Forge','Rivet','Loft','Foundry','Anvil','Bolt'],p:{wall:'#d4d0ca',floor:'#7d6b59',sofa:'#7a5039',wood:'#5b4636',accent:'#2c2d2f',rug:'#5f615f',metal:'#232425',art:'#ece8e1',chair:'#3d3f42'}}
+};
+const STYK=Object.keys(STY);
+const RET=[{n:'Sable & Oak',d:149},{n:'Marina Living',d:99},{n:'Dune House',d:120},{n:'Lumen Lighting Co.',d:49},{n:'Greenleaf Studio',d:39},{n:'Atelier Souk',d:79}];
+const CAT={
+ sofa:{n:'Sofa',p:3200,w:[180,220,250],inst:1,r:[0,1,2]},rug:{n:'Area rug',p:850,w:[160,200,250],r:[5,1,2]},coffee:{n:'Coffee table',p:750,w:[90,110,130],r:[0,2,1]},
+ lamp:{n:'Floor lamp',p:450,w:[35,40,45],r:[3,1]},armchair:{n:'Accent armchair',p:1500,w:[70,78,85],r:[0,1,5]},art:{n:'Wall art',p:320,w:[60,80,100],r:[5,4]},
+ side:{n:'Side table',p:350,w:[40,45,50],r:[2,0]},shelf:{n:'Bookshelf',p:950,w:[60,80,100],inst:1,r:[0,2]},plant:{n:'Plant and planter',p:190,w:[30,40,50],r:[4]},
+ bed:{n:'Bed frame',p:2800,w:[160,170,190],inst:1,r:[0,1,2]},night:{n:'Nightstands (pair)',p:700,w:[45,50,55],r:[0,2]},dresser:{n:'Dresser',p:1600,w:[100,120,140],inst:1,r:[0,1]},
+ curtains:{n:'Curtains',p:480,w:[140,140,140],r:[5,1]},pendant:{n:'Pendant light',p:600,w:[35,45,60],inst:1,r:[3]},desk:{n:'Desk',p:1200,w:[110,140,160],inst:1,r:[0,1,2]},
+ chair:{n:'Desk chair',p:950,w:[60,65,68],r:[1,2]},desklamp:{n:'Desk lamp',p:280,w:[20,22,25],r:[3]},table:{n:'Dining table',p:2400,w:[140,160,200],inst:1,r:[0,2,5]},
+ chairs:{n:'Dining chairs (4)',p:2200,w:[45,48,50],r:[0,1,5]},sideboard:{n:'Sideboard',p:1800,w:[140,160,180],inst:1,r:[0,2]}
+};
+const ROOMS={
+ living:{n:'Living room',c:[['sofa',0],['rug',0],['coffee',0],['lamp',0],['armchair',13],['art',0],['side',0],['shelf',17],['plant',0]]},
+ bedroom:{n:'Bedroom',c:[['bed',0],['night',0],['rug',0],['pendant',0],['curtains',0],['dresser',12],['art',0],['plant',0]]},
+ office:{n:'Home office',c:[['desk',0],['chair',0],['desklamp',0],['shelf',9],['rug',0],['art',0],['plant',0]]},
+ dining:{n:'Dining room',c:[['table',0],['chairs',0],['pendant',0],['sideboard',13],['rug',0],['art',0],['plant',0]]}
+};
+const TIER=[{n:'Essential',m:.45},{n:'Classic',m:1},{n:'Signature',m:2.05}];
+const SMOD={japandi:1.04,modern:1,arabian:1.12,boho:.92,scandi:.96,industrial:1.06};
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h};
+function item(style,cat,t,v){
+ const C=CAT[cat],id=`${style}-${cat}-${t}-${v}`,j=.9+(hash(id)%17)/100;
+ const price=Math.max(49,Math.round(C.p*TIER[t].m*SMOD[style]*j*(v?1.1:1)/50)*50-1);
+ const r=C.r[(t+v+STYK.indexOf(style))%C.r.length];
+ return{id,style,cat,t,v,price,r,w:C.w[t],name:STY[style].w[(t*2+v)%6]+' '+C.n.replace(/ \(.+\)/,'').toLowerCase()};
+}
+const CATALOG=[];for(const s of STYK)for(const c in CAT)for(let t=0;t<3;t++)for(let v=0;v<2;v++)CATALOG.push(item(s,c,t,v));
+
+/* ---------- planning ---------- */
+const INSTALL=150;
+function totals(list){
+ const furn=list.reduce((a,x)=>a+x.price,0),rs=[...new Set(list.map(x=>x.r))];
+ const del=rs.reduce((a,r)=>a+RET[r].d,0),ins=list.filter(x=>CAT[x.cat].inst).length*INSTALL;
+ return{furn,del,ins,all:furn+del+ins};
+}
+function plan(s){
+ const area=s.w*s.l,wall=Math.max(s.w,s.l)*100,maxT=s.concept===2?1:2;
+ let sel=ROOMS[s.room].c.filter(([c,m])=>area>=m).map(([c])=>({c,ts:[0,1,2].filter(t=>CAT[c].w[t]<=wall*.72)})).filter(x=>x.ts.length);
+ sel.forEach(x=>x.t=x.ts[0]);
+ const list=()=>sel.map(x=>item(s.style,x.c,x.t,(s.swaps||{})[x.c]||0));
+ const cost=()=>totals(list()).all;
+ const dropped=[];
+ while(cost()>s.budget&&sel.length>2)dropped.push(sel.pop().c);
+ let ch=true;
+ while(ch){ch=false;for(const x of sel){const nt=x.ts.find(t=>t>x.t);if(nt!=null&&nt<=maxT){const o=x.t;x.t=nt;if(cost()<=s.budget){ch=true;if(s.concept===1)break}else x.t=o}}}
+ const items=list(),T=totals(items);
+ return{items,T,dropped,over:T.all>s.budget,area,wall};
+}
+
+/* ---------- room renderer ---------- */
+function shade(hex,p){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const f=p<0?0:255,a=Math.abs(p)/100;r=Math.round(r+(f-r)*a);g=Math.round(g+(f-g)*a);b=Math.round(b+(f-b)*a);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+let uidN=0;
+function roomSVG(room,style,cats){
+ const P=STY[style].p,u='r'+(uidN++),has=c=>cats.has(c),S=[];
+ const sh=(cx,cy,rx)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx*.08+4}" fill="#000" opacity=".14"/>`;
+ S.push(`<defs><linearGradient id="${u}w" x1="0" x2="1"><stop offset="0" stop-color="${shade(P.wall,25)}"/><stop offset=".6" stop-color="${P.wall}"/><stop offset="1" stop-color="${shade(P.wall,-6)}"/></linearGradient><linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe1e6"/><stop offset="1" stop-color="#f4efe2"/></linearGradient><radialGradient id="${u}g"><stop offset="0" stop-color="#fff3cf" stop-opacity=".75"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></radialGradient></defs>`);
+ S.push(`<rect width="800" height="342" fill="url(#${u}w)"/><rect y="342" width="800" height="138" fill="${P.floor}"/>`);
+ let pl='';for(let x=-300;x<=1100;x+=110)pl+=`<line x1="${400+(x-400)*.55}" y1="342" x2="${x}" y2="480" stroke="#000" stroke-opacity=".07"/>`;S.push(pl);
+ S.push(`<rect y="334" width="800" height="9" fill="${shade(P.wall,-12)}"/>`);
+ S.push(`<rect x="62" y="48" width="146" height="206" fill="url(#${u}s)" stroke="${shade(P.wood,-5)}" stroke-width="7"/><line x1="135" y1="48" x2="135" y2="254" stroke="${shade(P.wood,-5)}" stroke-width="4"/><line x1="62" y1="140" x2="208" y2="140" stroke="${shade(P.wood,-5)}" stroke-width="4"/><polygon points="70,343 205,343 330,480 40,480" fill="#fff" opacity=".13"/>`);
+ const rugY=room==='dining'?415:room==='bedroom'?425:412;
+ if(has('rug'))S.push(`<ellipse cx="400" cy="${rugY}" rx="270" ry="46" fill="${P.rug}"/><ellipse cx="400" cy="${rugY}" rx="240" ry="36" fill="none" stroke="${shade(P.rug,30)}" stroke-width="3" stroke-dasharray="10 7"/>`);
+ if(has('curtains'))S.push(`<line x1="36" y1="40" x2="236" y2="40" stroke="${P.metal}" stroke-width="4"/><path d="M40 42h30v270c-10 4-22 4-30 0z" fill="${P.accent}" opacity=".88"/><path d="M200 42h32v270c-10 4-22 4-32 0z" fill="${P.accent}" opacity=".88"/>`);
+ const art=(x,y,w,h)=>S.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${P.wood}"/><rect x="${x+7}" y="${y+7}" width="${w-14}" height="${h-14}" fill="${P.art}"/><circle cx="${x+w*.38}" cy="${y+h*.5}" r="${h*.24}" fill="${P.accent}" opacity=".85"/><path d="M${x+12} ${y+h-14}Q${x+w*.6} ${y+h*.25} ${x+w-12} ${y+h-20}" stroke="${P.chair}" stroke-width="5" fill="none"/>`);
+ const shelf=x=>{let b='';const cols=[P.accent,P.chair,P.rug,shade(P.wood,-20),P.sofa];for(let r=0;r<4;r++)for(let i=0;i<4;i++)b+=`<rect x="${x+8+i*14}" y="${196+r*48-(i%2?22:28)}" width="11" height="${i%2?22:28}" fill="${cols[(i+r)%5]}"/>`;S.push(sh(x+38,385,40)+`<rect x="${x}" y="160" width="76" height="222" fill="${P.wood}"/><rect x="${x+5}" y="165" width="66" height="212" fill="${shade(P.wood,-22)}"/>${[0,1,2,3].map(r=>`<rect x="${x+5}" y="${196+r*48}" width="66" height="5" fill="${P.wood}"/>`).join('')}${b}`)};
+ const plant=(x,y)=>S.push(sh(x,y+2,24)+`<path d="M${x-16} ${y-38}h32l-5 38h-22z" fill="${P.accent}"/><g fill="#5f7a52"><ellipse cx="${x-14}" cy="${y-62}" rx="10" ry="26" transform="rotate(-25 ${x-14} ${y-62})"/><ellipse cx="${x+12}" cy="${y-66}" rx="10" ry="28" transform="rotate(22 ${x+12} ${y-66})"/><ellipse cx="${x}" cy="${y-82}" rx="9" ry="30" fill="#6f8c5e"/></g>`);
+ const floorlamp=x=>S.push(`<circle cx="${x}" cy="210" r="70" fill="url(#${u}g)"/>`+sh(x,388,24)+`<line x1="${x}" y1="225" x2="${x}" y2="386" stroke="${P.metal}" stroke-width="4"/><ellipse cx="${x}" cy="387" rx="20" ry="5" fill="${P.metal}"/><path d="M${x-22} 230l8-36h28l8 36z" fill="#f2e6c9" stroke="${shade(P.metal,10)}" stroke-width="1"/>`);
+ const pendant=(x,y,r)=>S.push(`<line x1="${x}" y1="0" x2="${x}" y2="${y}" stroke="${P.metal}" stroke-width="2"/><circle cx="${x}" cy="${y+r*.6}" r="${r*2.2}" fill="url(#${u}g)"/><path d="M${x-r} ${y+r*.75}a${r} ${r*.85} 0 0 1 ${2*r} 0z" fill="${P.metal}"/>`);
+ if(room==='living'){
+  if(has('art'))art(330,112,140,100);
+  if(has('shelf'))shelf(712);
+  if(has('plant'))plant(40,386);
+  if(has('lamp'))floorlamp(672);
+  if(has('side'))S.push(sh(620,384,26)+`<rect x="598" y="332" width="46" height="8" rx="3" fill="${P.wood}"/><rect x="618" y="340" width="6" height="44" fill="${shade(P.wood,-15)}"/><rect x="606" y="381" width="30" height="5" fill="${shade(P.wood,-15)}"/><rect x="612" y="314" width="12" height="18" rx="3" fill="${P.accent}"/>`);
+  if(has('sofa'))S.push(sh(400,388,200)+`<rect x="232" y="252" width="336" height="86" rx="20" fill="${shade(P.sofa,-14)}"/><rect x="250" y="268" width="146" height="58" rx="13" fill="${shade(P.sofa,6)}"/><rect x="404" y="268" width="146" height="58" rx="13" fill="${shade(P.sofa,6)}"/><rect x="218" y="314" width="364" height="62" rx="15" fill="${P.sofa}"/><rect x="204" y="282" width="42" height="94" rx="15" fill="${shade(P.sofa,-6)}"/><rect x="554" y="282" width="42" height="94" rx="15" fill="${shade(P.sofa,-6)}"/><rect x="262" y="282" width="44" height="38" rx="9" fill="${P.accent}" transform="rotate(-8 284 301)"/><rect x="226" y="376" width="9" height="10" fill="${P.wood}"/><rect x="565" y="376" width="9" height="10" fill="${P.wood}"/>`);
+  if(has('armchair'))S.push(sh(142,392,62)+`<rect x="96" y="292" width="94" height="58" rx="18" fill="${shade(P.chair,-8)}"/><rect x="86" y="336" width="114" height="42" rx="13" fill="${P.chair}"/><rect x="94" y="378" width="7" height="12" fill="${P.wood}"/><rect x="185" y="378" width="7" height="12" fill="${P.wood}"/>`);
+  if(has('coffee'))S.push(sh(400,446,90)+`<rect x="318" y="398" width="164" height="14" rx="7" fill="${P.wood}"/><rect x="332" y="412" width="8" height="32" fill="${shade(P.wood,-18)}"/><rect x="460" y="412" width="8" height="32" fill="${shade(P.wood,-18)}"/><rect x="350" y="388" width="44" height="10" rx="2" fill="${P.accent}"/><path d="M430 398c-4-14 0-22 8-24c8 2 12 10 8 24z" fill="${P.art}" stroke="${P.metal}" stroke-width="1"/>`);
+ }
+ if(room==='bedroom'){
+  if(has('art'))art(342,124,116,72);
+  if(has('pendant'))pendant(400,70,24);
+  if(has('dresser'))S.push(sh(705,386,72)+`<rect x="640" y="282" width="130" height="100" rx="5" fill="${P.wood}"/>${[0,1,2].map(i=>`<rect x="648" y="${290+i*30}" width="114" height="24" rx="3" fill="${shade(P.wood,8)}"/><rect x="698" y="${300+i*30}" width="14" height="4" rx="2" fill="${P.metal}"/>`).join('')}`);
+  if(has('plant'))plant(has('dresser')?748:700,has('dresser')?282:386);
+  if(has('night'))for(const x of[188,556])S.push(sh(x+29,386,34)+`<rect x="${x}" y="322" width="58" height="62" rx="5" fill="${P.wood}"/><rect x="${x+6}" y="334" width="46" height="18" rx="3" fill="${shade(P.wood,10)}"/><rect x="${x+24}" y="300" width="8" height="22" fill="${P.metal}"/><path d="M${x+12} 302l6-24h22l6 24z" fill="#f2e6c9"/><circle cx="${x+29}" cy="292" r="40" fill="url(#${u}g)"/>`);
+  if(has('bed'))S.push(sh(400,396,170)+`<rect x="268" y="214" width="264" height="130" rx="12" fill="${shade(P.sofa,-16)}"/><rect x="256" y="300" width="288" height="86" rx="12" fill="${P.art}"/><rect x="286" y="276" width="104" height="40" rx="12" fill="#fbf9f4"/><rect x="410" y="276" width="104" height="40" rx="12" fill="#fbf9f4"/><rect x="256" y="318" width="288" height="68" rx="12" fill="${P.sofa}"/><rect x="256" y="346" width="288" height="20" fill="${P.accent}" opacity=".85"/><rect x="262" y="386" width="9" height="9" fill="${P.wood}"/><rect x="529" y="386" width="9" height="9" fill="${P.wood}"/>`);
+ }
+ if(room==='office'){
+  if(has('art'))art(290,104,130,88);
+  if(has('shelf'))shelf(650);
+  if(has('plant'))plant(40,386);
+  if(has('desk'))S.push(sh(420,388,150)+`<rect x="276" y="296" width="288" height="14" rx="4" fill="${P.wood}"/><rect x="288" y="310" width="8" height="76" fill="${P.metal}"/><rect x="544" y="310" width="8" height="76" fill="${P.metal}"/><rect x="470" y="310" width="74" height="50" fill="${shade(P.wood,-10)}"/><rect x="392" y="226" width="96" height="62" rx="4" fill="#26282a"/><rect x="398" y="232" width="84" height="50" fill="#4b5a63"/><rect x="434" y="288" width="12" height="9" fill="#26282a"/>`);
+  if(has('desklamp'))S.push(`<circle cx="330" cy="262" r="46" fill="url(#${u}g)"/><ellipse cx="318" cy="295" rx="14" ry="4" fill="${P.metal}"/><path d="M318 294l14-40l-24-12" stroke="${P.metal}" stroke-width="4" fill="none"/><path d="M296 236l22 6l-10 18z" fill="${P.accent}"/>`);
+  if(has('chair'))S.push(sh(420,436,60)+`<rect x="376" y="304" width="88" height="76" rx="16" fill="${P.chair}"/><rect x="368" y="374" width="104" height="18" rx="8" fill="${shade(P.chair,-12)}"/><rect x="416" y="392" width="8" height="30" fill="${P.metal}"/><path d="M380 432l40-10l40 10" stroke="${P.metal}" stroke-width="5" fill="none"/>`);
+ }
+ if(room==='dining'){
+  if(has('sideboard'))S.push(sh(690,386,90)+`<rect x="606" y="286" width="166" height="92" rx="5" fill="${P.wood}"/><rect x="614" y="294" width="72" height="76" rx="3" fill="${shade(P.wood,9)}"/><rect x="692" y="294" width="72" height="76" rx="3" fill="${shade(P.wood,9)}"/><rect x="612" y="378" width="7" height="10" fill="${P.metal}"/><rect x="760" y="378" width="7" height="10" fill="${P.metal}"/><path d="M650 286c-6-20 0-30 10-32c10 2 16 12 10 32z" fill="${P.accent}"/>`);
+  if(has('art'))art(has('sideboard')?632:420,has('sideboard')?150:120,112,84);
+  if(has('plant'))plant(40,386);
+  if(has('pendant'))pendant(400,120,34);
+  if(has('chairs'))for(const x of[278,346,414,482])S.push(`<rect x="${x}" y="252" width="44" height="80" rx="10" fill="${P.chair}"/><rect x="${x+6}" y="262" width="32" height="8" rx="4" fill="${shade(P.chair,-15)}"/>`);
+  if(has('table'))S.push(sh(400,398,170)+`<rect x="250" y="320" width="300" height="16" rx="5" fill="${P.wood}"/><rect x="270" y="336" width="10" height="60" fill="${shade(P.wood,-18)}"/><rect x="520" y="336" width="10" height="60" fill="${shade(P.wood,-18)}"/><ellipse cx="400" cy="318" rx="34" ry="6" fill="${P.art}" stroke="${P.metal}"/><path d="M392 316c-2-14 2-20 8-22c6 2 10 8 8 22z" fill="${P.accent}"/>`);
+ }
+ return`<svg viewBox="0 0 800 480" role="img" aria-label="${esc(STY[style].n)} ${esc(ROOMS[room].n.toLowerCase())} concept">${S.join('')}</svg>`;
+}
+
+/* ---------- product icons ---------- */
+function icon(cat,c){
+ const M={sofa:`<rect x="14" y="20" width="72" height="26" rx="8" fill="${shade(c,-15)}"/><rect x="8" y="38" width="84" height="20" rx="7" fill="${c}"/><rect x="4" y="30" width="14" height="28" rx="6" fill="${shade(c,-8)}"/><rect x="82" y="30" width="14" height="28" rx="6" fill="${shade(c,-8)}"/>`,
+ armchair:`<rect x="28" y="16" width="44" height="30" rx="10" fill="${shade(c,-12)}"/><rect x="22" y="40" width="56" height="20" rx="8" fill="${c}"/>`,
+ rug:`<ellipse cx="50" cy="40" rx="44" ry="20" fill="${c}"/><ellipse cx="50" cy="40" rx="34" ry="13" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="5 4"/>`,
+ coffee:`<rect x="14" y="30" width="72" height="8" rx="4" fill="${c}"/><rect x="22" y="38" width="5" height="22" fill="${shade(c,-20)}"/><rect x="73" y="38" width="5" height="22" fill="${shade(c,-20)}"/>`,
+ lamp:`<path d="M38 22l5-16h14l5 16z" fill="#efe0bd"/><line x1="50" y1="22" x2="50" y2="62" stroke="${c}" stroke-width="3"/><ellipse cx="50" cy="63" rx="12" ry="3" fill="${c}"/>`,
+ art:`<rect x="24" y="8" width="52" height="54" fill="${c}"/><rect x="29" y="13" width="42" height="44" fill="#f6f1e8"/><circle cx="44" cy="35" r="10" fill="${shade(c,-25)}"/>`,
+ plant:`<path d="M40 44h20l-3 20h-14z" fill="${c}"/><ellipse cx="42" cy="28" rx="7" ry="17" fill="#5f7a52" transform="rotate(-20 42 28)"/><ellipse cx="58" cy="28" rx="7" ry="17" fill="#6f8c5e" transform="rotate(20 58 28)"/>`,
+ shelf:`<rect x="30" y="4" width="40" height="62" fill="${c}"/>${[16,32,48].map(y=>`<rect x="33" y="${y}" width="34" height="3" fill="${shade(c,25)}"/>`).join('')}`,
+ bed:`<rect x="18" y="12" width="64" height="30" rx="5" fill="${shade(c,-15)}"/><rect x="12" y="34" width="76" height="24" rx="5" fill="${c}"/><rect x="22" y="28" width="22" height="9" rx="4" fill="#fff"/><rect x="56" y="28" width="22" height="9" rx="4" fill="#fff"/>`,
+ dresser:`<rect x="22" y="14" width="56" height="48" rx="3" fill="${c}"/>${[18,33,48].map(y=>`<rect x="26" y="${y}" width="48" height="11" fill="${shade(c,12)}"/>`).join('')}`,
+ curtains:`<line x1="14" y1="8" x2="86" y2="8" stroke="#333" stroke-width="3"/><path d="M18 9h22v54c-8 3-16 3-22 0z" fill="${c}"/><path d="M60 9h22v54c-8 3-16 3-22 0z" fill="${c}"/>`,
+ pendant:`<line x1="50" y1="0" x2="50" y2="26" stroke="#333" stroke-width="2"/><path d="M28 50a22 24 0 0 1 44 0z" fill="${c}"/>`,
+ desk:`<rect x="10" y="28" width="80" height="7" rx="3" fill="${c}"/><rect x="14" y="35" width="5" height="28" fill="#333"/><rect x="81" y="35" width="5" height="28" fill="#333"/>`,
+ chair:`<rect x="34" y="8" width="32" height="32" rx="9" fill="${c}"/><rect x="30" y="38" width="40" height="8" rx="4" fill="${shade(c,-15)}"/><path d="M50 46v12M34 62l16-4l16 4" stroke="#333" stroke-width="3" fill="none"/>`,
+ table:`<rect x="8" y="26" width="84" height="8" rx="3" fill="${c}"/><rect x="16" y="34" width="5" height="28" fill="${shade(c,-20)}"/><rect x="79" y="34" width="5" height="28" fill="${shade(c,-20)}"/>`,
+ sideboard:`<rect x="12" y="22" width="76" height="38" rx="3" fill="${c}"/><rect x="16" y="26" width="33" height="30" fill="${shade(c,10)}"/><rect x="51" y="26" width="33" height="30" fill="${shade(c,10)}"/>`};
+ M.side=M.coffee.replace('x="14" y="30" width="72"','x="32" y="30" width="36"').replace('x="22" y="38"','x="40" y="38"').replace('x="73"','x="55"');
+ M.night=M.dresser;M.desklamp=`<ellipse cx="40" cy="62" rx="12" ry="3" fill="#333"/><path d="M40 61l12-30l-18-10" stroke="#333" stroke-width="3" fill="none"/><path d="M22 14l18 5l-8 14z" fill="${c}"/>`;M.chairs=M.chair;
+ return`<svg viewBox="0 0 100 70" aria-hidden="true">${M[cat]||''}</svg>`;
+}
+const catColor=(style,cat)=>{const P=STY[style].p;return({sofa:P.sofa,armchair:P.chair,rug:P.rug,art:P.wood,plant:P.accent,chair:P.chair,chairs:P.chair,curtains:P.accent,pendant:P.metal,lamp:P.metal,bed:P.sofa})[cat]||P.wood};
+
+/* ---------- ui helpers ---------- */
+const modal=$('#modal');let lastFocus=null;
+function openModal(title,body,acts=[{t:'Close'}]){lastFocus=document.activeElement;$('#mTitle').textContent=title;$('#mBody').innerHTML=body;$('#mActs').innerHTML=acts.map((a,i)=>`<button class="btn ${a.ghost?'ghost':''} sm" data-i="${i}">${a.t}</button>`).join('');$$('#mActs button').forEach(b=>b.onclick=()=>{const a=acts[b.dataset.i];if(a.fn&&a.fn()===false)return;closeModal()});modal.classList.add('on');setTimeout(()=>($('#mBody input')||$('#mActs button')).focus(),30)}
+function closeModal(){modal.classList.remove('on');lastFocus&&lastFocus.focus()}
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('on'))closeModal()});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+function retailerModal(it){
+ openModal('Leaving VYBE for '+RET[it.r].n,`<p>You’re about to open <b>${esc(it.name)}</b> (${fmt(it.price)}) on ${esc(RET[it.r].n)}’s website through a tracked VYBE link.</p><p class="small muted">The retailer handles payment, delivery, installation and returns. VYBE earns a 10% commission if you buy, at no extra cost to you.</p><p class="note">Prototype: partner stores are fictional, so no site opens.</p>`,[{t:'Got it'}]);
+}
+function bookModal(){
+ openModal('Book an interior designer',`<p class="small">A partner designer gets your concept, photo, size and budget as a ready brief, then helps with measuring, fitting and styling.</p><label class="f" for="bkDate">Preferred date</label><input id="bkDate" type="date"><label class="f" for="bkArea" style="margin-top:10px">Area</label><select id="bkArea"><option>Dubai Marina / JLT</option><option>Downtown / Business Bay</option><option>JVC / Al Barsha</option><option>Mirdif / Deira</option></select><p class="note" style="margin-top:10px">You pay the designer’s fee after the consultation. VYBE receives 15% from the designer.</p>`,[{t:'Cancel',ghost:1},{t:'Request booking',fn:()=>{if(!$('#bkDate').value){$('#bkDate').focus();return false}toast('Booking request noted (prototype)')}}]);
+}
+
+/* ---------- state ---------- */
+const S={room:'living',style:'japandi',w:4.2,l:3.8,budget:12000,concept:0,swaps:{},photo:null};
+
+/* ---------- hero ---------- */
+$('#heroBefore').innerHTML=roomSVG('living','japandi',new Set());
+{const hp=plan({room:'living',style:'japandi',w:4.6,l:4.2,budget:12000,concept:0,swaps:{}});
+ $('#heroAfter').innerHTML=roomSVG('living','japandi',new Set(hp.items.map(x=>x.cat)));
+ $('#heroTotal').textContent=hp.items.length+' pieces · '+fmt(hp.T.all)+' all in';}
+$('#heroBA input').addEventListener('input',e=>$('#heroBA').style.setProperty('--x',e.target.value+'%'));
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let v=50,t0=performance.now();const an=t=>{const k=Math.min(1,(t-t0)/1400);v=50+Math.sin(k*Math.PI)*-28;$('#heroBA').style.setProperty('--x',v+'%');if(k<1)requestAnimationFrame(an)};setTimeout(()=>requestAnimationFrame(t=>{t0=t;an(t)}),500)}
+
+/* samples */
+const SAMPLES=[{room:'living',style:'japandi',budget:12000,w:4.6,l:4.2},{room:'bedroom',style:'scandi',budget:8000,w:3.8,l:3.6},{room:'office',style:'industrial',budget:5000,w:3.2,l:3},{room:'dining',style:'arabian',budget:15000,w:4.4,l:4}];
+$('#sampleGrid').innerHTML=SAMPLES.map((s,i)=>{const p=plan({...s,concept:0,swaps:{}});return`<button class="card sample" data-s="${i}">${roomSVG(s.room,s.style,new Set(p.items.map(x=>x.cat)))}<div><b>${STY[s.style].n} ${ROOMS[s.room].n.toLowerCase()}</b><br><span class="small muted">${p.items.length} pieces · ${fmt(p.T.all)} of ${fmt(s.budget)}</span></div></button>`}).join('');
+$$('#sampleGrid .sample').forEach(b=>b.onclick=()=>{Object.assign(S,SAMPLES[b.dataset.s],{concept:0,swaps:{},photo:null});syncStudio();location.hash='results'});
+$$('[data-scroll]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$('#'+a.dataset.scroll).scrollIntoView({behavior:'smooth'})}));
+
+/* ---------- studio ---------- */
+$('#roomChips').innerHTML=Object.entries(ROOMS).map(([k,r])=>`<button type="button" class="chip" data-room="${k}">${r.n}</button>`).join('');
+$('#styleCards').innerHTML=STYK.map(k=>{const p=STY[k].p;return`<button type="button" class="sty" data-style="${k}"><div class="sw">${[p.wall,p.sofa,p.wood,p.accent,p.chair].map(c=>`<span style="background:${c}"></span>`).join('')}</div><b>${STY[k].n}</b><small>${STY[k].d}</small></button>`}).join('');
+function syncStudio(){
+ $$('[data-room]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===S.room));
+ $$('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===S.style));
+ $('#w').value=S.w;$('#l').value=S.l;$('#bRange').value=Math.min(40000,S.budget);$('#bNum').value=S.budget;
+ const a=S.w*S.l;$('#areaNote').textContent=`${a.toFixed(1)} m². `+(a<10?'Compact room: we’ll skip bulky extras.':a>20?'Generous room: there’s space for the full set.':'Comfortable size for a full concept.');
+ const p=plan(S);$('#briefPreview').innerHTML=roomSVG(S.room,S.style,new Set(p.items.map(x=>x.cat)));
+ $('#briefDl').innerHTML=`<dt>Room</dt><dd>${ROOMS[S.room].n}</dd><dt>Size</dt><dd>${S.w} × ${S.l} m</dd><dt>Style</dt><dd>${STY[S.style].n}</dd><dt>Budget</dt><dd>${fmt(S.budget)}</dd><dt>Photo</dt><dd>${S.photo?'Added':'Optional'}</dd>`;
+}
+$('#roomChips').onclick=e=>{const b=e.target.closest('[data-room]');if(b){S.room=b.dataset.room;S.swaps={};syncStudio()}};
+$('#styleCards').onclick=e=>{const b=e.target.closest('[data-style]');if(b){S.style=b.dataset.style;S.swaps={};syncStudio()}};
+const clampN=(v,a,b,d)=>{v=parseFloat(v);return isNaN(v)?d:Math.min(b,Math.max(a,v))};
+$('#w').onchange=e=>{S.w=clampN(e.target.value,2,12,4.2);syncStudio()};$('#l').onchange=e=>{S.l=clampN(e.target.value,2,12,3.8);syncStudio()};
+$('#bRange').oninput=e=>{S.budget=+e.target.value;syncStudio()};$('#bNum').onchange=e=>{S.budget=clampN(e.target.value,1500,100000,12000);syncStudio()};
+function loadPhoto(f){if(!f||!f.type.startsWith('image/'))return;const r=new FileReader();r.onload=()=>{S.photo=r.result;$('#drop').classList.add('has');$('#dropTxt').innerHTML=`<img src="${S.photo}" alt="Your uploaded room photo">`;syncStudio()};r.readAsDataURL(f)}
+$('#photo').onchange=e=>loadPhoto(e.target.files[0]);
+$('#drop').addEventListener('dragover',e=>e.preventDefault());$('#drop').addEventListener('drop',e=>{e.preventDefault();loadPhoto(e.dataTransfer.files[0])});
+$('#studioForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!$('#consent').checked){$('#formErr').textContent='Please confirm you’ve read how photos and AI visuals are used.';$('#consent').focus();return}
+ $('#formErr').textContent='';S.concept=0;S.swaps={};
+ const steps=['Reading your room size','Matching '+STY[S.style].n+' pieces','Searching 6 partner catalogues','Fitting everything under '+fmt(S.budget),'Queuing a designer check'];
+ const g=$('#gen');g.classList.add('on');let i=0;
+ const tick=()=>{$('#genSteps').innerHTML=steps.map((s,k)=>`<li class="${k<i?'done':k===i?'act':''}">${s}</li>`).join('');if(i++<steps.length)setTimeout(tick,matchMedia('(prefers-reduced-motion: reduce)').matches?120:480);else{g.classList.remove('on');location.hash='results'}};tick();
+};
+
+/* ---------- results ---------- */
+const CONCEPTS=[{n:'Balanced',d:'Spreads the budget evenly so every piece is a step up.'},{n:'Hero piece',d:'Puts the money into the main piece first, then fills in the rest.'},{n:'Essentials+',d:'Keeps every piece at good value and leaves money spare.'}];
+$('#rStyle').innerHTML=STYK.map(k=>`<option value="${k}">${STY[k].n}</option>`).join('');
+$('#rRoom').innerHTML=Object.entries(ROOMS).map(([k,r])=>`<option value="${k}">${r.n}</option>`).join('');
+let cur=null;
+function renderResults(){
+ const p=plan(S);cur=p;
+ $('#resTitle').textContent=`Your ${STY[S.style].n} ${ROOMS[S.room].n.toLowerCase()}`;
+ $('#resSub').textContent=`${S.w} × ${S.l} m · budget ${fmt(S.budget)} · concept ${S.concept+1} of 3`;
+ $('#conceptTabs').innerHTML=CONCEPTS.map((c,i)=>`<button class="chip" role="tab" aria-selected="${i===S.concept}" aria-pressed="${i===S.concept}" data-c="${i}">Concept ${i+1}: ${c.n}</button>`).join('');
+ $('#conceptNote').textContent=CONCEPTS[S.concept].d;
+ $('#resRender').innerHTML=roomSVG(S.room,S.style,new Set(p.items.map(x=>x.cat)));
+ $('#yours').innerHTML=S.photo?`<img src="${S.photo}" alt="Your room photo"><span class="small muted">Your photo. In the live product the concept is drawn onto your own room.</span>`:'';
+ $('#rStyle').value=S.style;$('#rRoom').value=S.room;$('#rBudget').value=Math.min(40000,S.budget);$('#rBudgetTxt').textContent=fmt(S.budget);
+ const T=p.T,left=S.budget-T.all;
+ $('#totals').innerHTML=`<span>Furniture</span><span class="n">${fmt(T.furn)}</span><span>Delivery (${new Set(p.items.map(x=>x.r)).size} stores)</span><span class="n">${fmt(T.del)}</span><span>Installation</span><span class="n">${fmt(T.ins)}</span><span class="big">All in</span><span class="n big">${fmt(T.all)}</span><span class="muted small">${left>=0?'Left in budget':'Over budget'}</span><span class="n small" style="color:${left>=0?'var(--good)':'var(--bad)'}">${fmt(Math.abs(left))}</span>`;
+ const pc=x=>Math.min(100,x/Math.max(S.budget,T.all)*100);
+ $('#meter').innerHTML=`<span style="width:${pc(T.furn)}%;background:var(--sage)"></span><span style="width:${pc(T.del+T.ins)}%;background:var(--brass)"></span>`;
+ const fitOK=p.items.every(x=>x.w<=p.wall*.72);
+ $('#fitBadge').textContent=fitOK?`Fits your ${Math.max(S.w,S.l)} m wall`:'Check sizes';
+ $('#resWarn').innerHTML=(p.over?`<div class="warn">This budget is tight for a ${ROOMS[S.room].n.toLowerCase()}. We kept the two most important pieces. Try raising it to about ${fmt(Math.ceil(T.all/500)*500)}.</div>`:'')+(p.dropped.length&&!p.over?`<div class="warn" style="border-color:var(--brass);background:color-mix(in srgb,var(--brass) 12%,transparent)">Left out to stay on budget: ${p.dropped.map(c=>CAT[c].n.toLowerCase()).join(', ')}. Add them later or raise the budget.</div>`:'');
+ $('#itemList').innerHTML=p.items.map((x,i)=>`<li class="it"><span class="rk" aria-label="Priority ${i+1}">${i+1}</span><div><b>${esc(x.name[0].toUpperCase()+x.name.slice(1))}</b><span class="meta">${CAT[x.cat].n} · ${TIER[x.t].n} · ${RET[x.r].n} · ${x.w} cm wide${CAT[x.cat].inst?' · install AED 150':''}</span></div><span class="pr">${fmt(x.price)}</span><div class="acts"><button class="lnk" data-swap="${x.cat}">Swap for another option</button><button class="lnk" data-go="${x.id}">View at ${esc(RET[x.r].n)}</button></div></li>`).join('');
+ $('#toShop').onclick=()=>{shopF.style=S.style;shopF.cat='';syncShop()};
+}
+$('#conceptTabs').onclick=e=>{const b=e.target.closest('[data-c]');if(b){S.concept=+b.dataset.c;renderResults()}};
+$('#rStyle').onchange=e=>{S.style=e.target.value;S.swaps={};renderResults()};
+$('#rRoom').onchange=e=>{S.room=e.target.value;S.swaps={};renderResults()};
+$('#rBudget').oninput=e=>{S.budget=+e.target.value;renderResults()};
+$('#itemList').onclick=e=>{const sw=e.target.closest('[data-swap]'),go=e.target.closest('[data-go]');
+ if(sw){const c=sw.dataset.swap;S.swaps[c]=S.swaps[c]?0:1;renderResults();toast('Swapped to another '+CAT[c].n.toLowerCase())}
+ if(go)retailerModal(CATALOG.find(x=>x.id===go.dataset.go)||cur.items.find(x=>x.id===go.dataset.go))};
+$('#bookBtn').onclick=bookModal;$$('[data-book]').forEach(b=>b.onclick=bookModal);
+
+/* account + saving */
+function needUser(then){const u=store.get('vybe-user',null);if(u)return then(u);
+ openModal('Create a free account','<p class="small">An account keeps your rooms and alerts you when prices change.</p><label class="f" for="acMail">Email</label><input id="acMail" type="email" autocomplete="email" placeholder="you@example.com"><p class="small" id="acErr" style="color:var(--bad);min-height:1.3em;margin:6px 0"></p><p class="note">Prototype: saved only in this browser.</p>',[{t:'Cancel',ghost:1},{t:'Create account',fn:()=>{const v=$('#acMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){$('#acErr').textContent='Enter a valid email.';return false}store.set('vybe-user',{email:v});then({email:v})}}])}
+$('#saveBtn').onclick=()=>needUser(()=>{const rooms=store.get('vybe-rooms',[]);rooms.unshift({id:Date.now(),room:S.room,style:S.style,w:S.w,l:S.l,budget:S.budget,concept:S.concept,swaps:{...S.swaps},alert:true,total:cur.T.all,saved:new Date().toLocaleDateString('en-GB')});
+ toast(store.set('vybe-rooms',rooms.slice(0,12))?'Room saved to My rooms':'Couldn’t save in this browser')});
+function renderRooms(){const rooms=store.get('vybe-rooms',[]),u=store.get('vybe-user',null);
+ $('#roomsSub').textContent=rooms.length?`${rooms.length} saved ${rooms.length>1?'rooms':'room'}${u?' for '+u.email:''}. Price alerts tell you when a piece in your list changes price.`:'No saved rooms yet. Generate a concept in the Design Studio and tap Save room.';
+ $('#roomsGrid').innerHTML=rooms.length?rooms.map(r=>{const p=plan({...r});return`<div class="card sample"><div style="padding:0">${roomSVG(r.room,r.style,new Set(p.items.map(x=>x.cat)))}</div><div><b>${STY[r.style].n} ${ROOMS[r.room].n.toLowerCase()}</b><br><span class="small muted">${fmt(p.T.all)} · saved ${esc(r.saved)}</span><label class="check small" style="margin:10px 0"><input type="checkbox" data-alert="${r.id}" ${r.alert?'checked':''}>Price-change alerts</label><div style="display:flex;gap:8px"><button class="btn sm" data-open="${r.id}">Open</button><button class="btn ghost sm" data-del="${r.id}">Delete</button></div></div></div>`}).join(''):`<a class="btn" href="#studio">Start a design</a>`;}
+$('#roomsGrid').onclick=e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-del]');let rooms=store.get('vybe-rooms',[]);
+ if(o){const r=rooms.find(x=>x.id==o.dataset.open);Object.assign(S,{room:r.room,style:r.style,w:r.w,l:r.l,budget:r.budget,concept:r.concept,swaps:r.swaps||{},photo:null});location.hash='results'}
+ if(d){store.set('vybe-rooms',rooms.filter(x=>x.id!=d.dataset.del));renderRooms()}};
+$('#roomsGrid').onchange=e=>{const a=e.target.closest('[data-alert]');if(a){const rooms=store.get('vybe-rooms',[]);const r=rooms.find(x=>x.id==a.dataset.alert);if(r){r.alert=a.checked;store.set('vybe-rooms',rooms)}}};
+
+/* ---------- shop ---------- */
+const shopF={q:'',style:'',cat:'',ret:'',max:0,sort:'rel',n:24};
+$('#fStyle').innerHTML='<option value="">All styles</option>'+STYK.map(k=>`<option value="${k}">${STY[k].n}</option>`).join('');
+$('#fCat').innerHTML='<option value="">All categories</option>'+Object.entries(CAT).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('');
+$('#fRet').innerHTML='<option value="">All retailers</option>'+RET.map((r,i)=>`<option value="${i}">${r.n}</option>`).join('');
+function syncShop(){$('#fStyle').value=shopF.style;$('#fCat').value=shopF.cat;renderShop()}
+function renderShop(){
+ const q=shopF.q.toLowerCase();
+ let L=CATALOG.filter(x=>(!shopF.style||x.style===shopF.style)&&(!shopF.cat||x.cat===shopF.cat)&&(shopF.ret===''||x.r==shopF.ret)&&(!shopF.max||x.price<=shopF.max)&&(!q||(x.name+' '+CAT[x.cat].n+' '+STY[x.style].n+' '+RET[x.r].n).toLowerCase().includes(q)));
+ if(shopF.sort==='lo')L.sort((a,b)=>a.price-b.price);else if(shopF.sort==='hi')L.sort((a,b)=>b.price-a.price);else L.sort((a,b)=>(a.style===S.style?0:1)-(b.style===S.style?0:1)||hash(a.id)%97-hash(b.id)%97);
+ $('#shopCount').textContent=`${L.length} pieces`+(L.length>shopF.n?`, showing ${shopF.n}`:'');
+ $('#pgrid').innerHTML=L.length?L.slice(0,shopF.n).map(x=>{const P=STY[x.style].p;return`<div class="card prod"><div class="pic" style="background:${P.wall}">${icon(x.cat,catColor(x.style,x.cat))}</div><div class="bd"><b>${esc(x.name[0].toUpperCase()+x.name.slice(1))}</b><span class="small muted">${STY[x.style].n} · ${TIER[x.t].n}</span><span class="small muted">${esc(RET[x.r].n)} · ${x.w} cm</span><div class="pr"><span>${fmt(x.price)}</span><button class="btn ghost sm" data-go="${x.id}" aria-label="View ${esc(x.name)} at retailer">View</button></div></div></div>`}).join(''):'<p class="muted">Nothing matches. Try clearing a filter.</p>';
+ $('#more').style.display=L.length>shopF.n?'':'none';
+}
+$('#fQ').oninput=e=>{shopF.q=e.target.value;shopF.n=24;renderShop()};
+[['#fStyle','style'],['#fCat','cat'],['#fRet','ret'],['#fMax','max'],['#fSort','sort']].forEach(([s,k])=>$(s).onchange=e=>{shopF[k]=k==='max'?+e.target.value:e.target.value;shopF.n=24;renderShop()});
+$('#more').onclick=()=>{shopF.n+=24;renderShop()};
+$('#pgrid').onclick=e=>{const g=e.target.closest('[data-go]');if(g)retailerModal(CATALOG.find(x=>x.id===g.dataset.go))};
+
+/* ---------- pricing ---------- */
+$$('[data-buy]').forEach(b=>b.onclick=()=>{$('#checkout').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('#coEmail').focus(),400)});
+$('#coForm').onsubmit=e=>{e.preventDefault();const v=$('#coEmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(v)){$('#coErr').textContent='Enter a valid email so we can send your design.';return}$('#coErr').textContent='';
+ openModal('Secure payment','<p>In the live service you’d now move to a licensed payment provider’s hosted page to pay AED 79. VYBE never handles your card details.</p><p class="note">This is a student prototype, so no payment is taken.</p>',[{t:'Back',ghost:1},{t:'Go to Design Studio',fn:()=>{location.hash='studio'}}])};
+
+/* ---------- partners / contact ---------- */
+$('#partnerForm').onsubmit=e=>{e.preventDefault();const ok=$('#pName').value.trim()&&/^\S+@\S+\.\S+$/.test($('#pMail').value.trim());$('#pMsg').style.color=ok?'var(--good)':'var(--bad)';$('#pMsg').textContent=ok?'Thanks. In the pilot, our partnerships lead would reply within 2 working days. (Prototype: nothing was sent.)':'Please add your business name and a valid email.'};
+$('#contactForm').onsubmit=e=>{e.preventDefault();const ok=$('#cName').value.trim()&&$('#cMsg').value.trim();$('#cOut').style.color=ok?'var(--good)':'var(--bad)';$('#cOut').textContent=ok?'Message ready. This prototype doesn’t send messages.':'Please add your name and a message.'};
+const TEAM=[['General Manager','Strategy, senior partners, investors, final decisions'],['Technology Lead','Website, AI integration, data security. Owns design accuracy'],['Marketing and Growth Lead','Brand, social, campaigns. Owns acquisition cost'],['Retail Partnerships Lead','Retailer and designer deals, catalogue quality. Owns partner retention'],['Operations and CX Lead','Support, quality checks, complaints. Owns satisfaction'],['Finance and BD Lead','Budget, commissions, pricing, new opportunities']];
+$('#team').innerHTML=TEAM.map(([r,d])=>`<div class="card" style="padding:14px 16px"><b>${r}</b><br><span class="small muted">${d}</span></div>`).join('');
+
+/* ---------- investors ---------- */
+const COMPS=[['Value proposition','Budget-first room designs with real, local, shoppable products.'],['Revenue model','Design packages, 10% referrals, 15% bookings, AED 499 retailer plans.'],['Market opportunity','USD 2.90bn UAE furniture market; renters, new buyers, professionals.'],['Competitive environment','IKEA design service, Home Centre, Danube Home, designers, AI tools.'],['Competitive advantage','Budget rules, live multi-store catalogue, style bundles, designer booking.'],['Market strategy','Instagram, TikTok, Pinterest, search, property agents; AED 10k/month.'],['Organisational development','GM plus five leads; outsourced, asset-light, two-phase build.'],['Management team','Founders hold all six roles; each lead owns one key measure.']];
+$('#comps').innerHTML=COMPS.map(([t,d],i)=>`<div class="card"><span class="badge">${i+1}</span><h3 style="margin-top:10px">${t}</h3><p class="small muted" style="margin:0">${d}</p></div>`).join('');
+const PRE={Conservative:{pk:150,or:30,bk:10,rt:5},Base:{pk:250,or:50,bk:20,rt:10},Optimistic:{pk:350,or:80,bk:30,rt:15}};
+const SL=[['pk','Design packages / month',0,600,10],['or','Furniture orders referred',0,200,5],['bk','Designer bookings',0,80,1],['rt','Retailer subscriptions',0,40,1],['cost','Monthly costs (AED)',20000,80000,1000]];
+const CV={...PRE.Base,cost:42000};
+$('#presets').innerHTML=Object.keys(PRE).map(k=>`<button class="chip" data-pre="${k}">${k}</button>`).join('');
+$('#sliders').insertAdjacentHTML('beforeend',SL.map(([k,n,a,b,st])=>`<div class="sl"><div><label for="s-${k}">${n}</label><span id="v-${k}"></span></div><input type="range" id="s-${k}" min="${a}" max="${b}" step="${st}"></div>`).join(''));
+const COL=['#c9932f','#e8dcc0','#9fb7a3','#ffffff'];
+function calc(){
+ SL.forEach(([k])=>{$('#s-'+k).value=CV[k];$('#v-'+k).textContent=k==='cost'?fmt(CV[k]):CV[k]});
+ $$('[data-pre]').forEach(b=>{const p=PRE[b.dataset.pre];b.setAttribute('aria-pressed',p.pk===CV.pk&&p.or===CV.or&&p.bk===CV.bk&&p.rt===CV.rt)});
+ const R=[['Design packages',CV.pk*79],['Referral commission',CV.or*3000*.1],['Designer bookings',CV.bk*400*.15],['Retailer plans',CV.rt*499]],rev=R.reduce((a,x)=>a+x[1],0),res=rev-CV.cost,mx=Math.max(rev,CV.cost);
+ $('#calcRes').textContent=(res>=0?'+':'−')+fmt(Math.abs(res)).replace('AED ','AED ');
+ $('#calcRes').style.color=res>=0?'#cfe8d3':'#f3c2b3';
+ const need=res<0?Math.ceil(-res/79):0;
+ $('#calcSub').textContent=res>=0?`Profitable at these volumes. Revenue ${fmt(rev)} against costs ${fmt(CV.cost)}.`:`Revenue ${fmt(rev)} against costs ${fmt(CV.cost)}. About ${need} more design packages a month would break even.`;
+ $('#calcBars').innerHTML=`<div class="row"><span>Revenue</span><div class="track">${R.map((x,i)=>`<span style="width:${x[1]/mx*100}%;background:${COL[i]}" title="${x[0]}: ${fmt(x[1])}"></span>`).join('')}</div><span class="n">${fmt(rev)}</span></div><div class="row"><span>Costs</span><div class="track"><span style="width:${CV.cost/mx*100}%;background:#2a2b29"></span></div><span class="n">${fmt(CV.cost)}</span></div>`;
+ $('#calcLegend').innerHTML=R.map((x,i)=>`<span><i style="background:${COL[i]}"></i>${x[0]} ${fmt(x[1])}</span>`).join('');
+ const six=res*6;$('#calcRun').innerHTML=six>=0?`Over the 6-month pilot this adds <b>${fmt(six)}</b>. The AED 110,000 reserve stays untouched.`:`Over the 6-month pilot this uses <b>${fmt(-six)}</b> of the AED 110,000 reserve (${Math.round(-six/1100)}%).`+(-six>110000?' That’s more than the reserve covers.':'');
+}
+$('#presets').onclick=e=>{const b=e.target.closest('[data-pre]');if(b){Object.assign(CV,PRE[b.dataset.pre]);calc()}};
+SL.forEach(([k])=>$('#s-'+k).oninput=e=>{CV[k]=+e.target.value;calc()});
+calc();
+
+/* ---------- router ---------- */
+const VIEWS=['home','studio','results','shop','pricing','partners','investors','about','rooms','legal'];
+function route(){
+ let h=location.hash.slice(1);if(!VIEWS.includes(h))h=h&&document.getElementById(h)?'home':'home';
+ $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+h));
+ $$('.nav a').forEach(a=>a.classList.toggle('cur',a.getAttribute('href')==='#'+h&&!a.classList.contains('btn')));
+ if(h==='studio')syncStudio();if(h==='results')renderResults();if(h==='shop')renderShop();if(h==='rooms')renderRooms();
+ $('#nav').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded','false');
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+$('#menuBtn').onclick=()=>{const o=$('#nav').classList.toggle('open');$('#menuBtn').setAttribute('aria-expanded',o)};
+route();
+}
+</script>
+</body>
+</html>
